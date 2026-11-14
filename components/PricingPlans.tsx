@@ -4,11 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useAuth, useOrganization } from "@clerk/nextjs";
-import {
-  CheckoutButton,
-  usePlans,
-  useSubscription,
-} from "@clerk/nextjs/experimental";
+import { CheckoutButton, usePlans, useSubscription } from "@clerk/nextjs/experimental";
 import { Button } from "@/components/ui/button";
 
 type PayerType = "user" | "organization";
@@ -21,19 +17,12 @@ const TABS: { value: PayerType; label: string }[] = [
 
 // Seat-based plans price per member; everything else is a flat monthly fee.
 function planPrice(plan: Plan) {
-  const seatFee = plan.unitPrices?.find((u) => u.name === "seats")?.tiers[0]
-    ?.feePerBlock;
+  const seatFee = plan.unitPrices?.find((u) => u.name === "seats")?.tiers[0]?.feePerBlock;
   if (seatFee && seatFee.amount > 0) {
-    return {
-      amount: `${seatFee.currencySymbol}${seatFee.amountFormatted}`,
-      unit: "per member / month",
-    };
+    return { amount: `${seatFee.currencySymbol}${seatFee.amountFormatted}`, unit: "per member / month" };
   }
   if (plan.fee && plan.fee.amount > 0) {
-    return {
-      amount: `${plan.fee.currencySymbol}${plan.fee.amountFormatted}`,
-      unit: "per month",
-    };
+    return { amount: `${plan.fee.currencySymbol}${plan.fee.amountFormatted}`, unit: "per month" };
   }
   return { amount: "$0", unit: "forever" };
 }
@@ -41,11 +30,7 @@ function planPrice(plan: Plan) {
 // Free first, then paid plans from cheapest to most expensive.
 function sortPlans(plans: Plan[]) {
   const cost = (plan: Plan) =>
-    plan.isDefault
-      ? -1
-      : (plan.unitPrices?.[0]?.tiers[0]?.feePerBlock.amount ??
-        plan.fee?.amount ??
-        0);
+    plan.isDefault ? -1 : (plan.unitPrices?.[0]?.tiers[0]?.feePerBlock.amount ?? plan.fee?.amount ?? 0);
   return [...plans].sort((a, b) => cost(a) - cost(b));
 }
 
@@ -72,9 +57,7 @@ export function PricingPlans({
     enabled: !!isSignedIn && (payerType === "user" || !!orgId),
   });
   const activePlanIds = new Set(
-    subscription?.subscriptionItems
-      .filter((item) => item.status === "active")
-      .map((item) => item.plan.id),
+    subscription?.subscriptionItems.filter((item) => item.status === "active").map((item) => item.plan.id)
   );
   const sortedPlans = sortPlans(plans ?? []);
   // Only the entry-level paid plan (Pro, or Team) is highlighted, not every paid tier.
@@ -85,14 +68,8 @@ export function PricingPlans({
     <div className="mx-auto w-full max-w-5xl">
       {title && (
         <div className="mb-8 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-            {title}
-          </h2>
-          {description && (
-            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-              {description}
-            </p>
-          )}
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h2>
+          {description && <p className="mx-auto mt-3 max-w-lg text-muted-foreground">{description}</p>}
         </div>
       )}
 
@@ -103,9 +80,7 @@ export function PricingPlans({
             type="button"
             onClick={() => setTab(value)}
             className={`rounded-full px-5 py-1.5 text-sm transition-colors ${
-              payerType === value
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
+              payerType === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {label}
@@ -113,21 +88,13 @@ export function PricingPlans({
         ))}
       </div>
 
-      <div
-        className={`grid gap-6 ${sortedPlans.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}
-      >
+      <div className={`grid gap-6 ${sortedPlans.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {isLoading
-          ? [0, 1].map((i) => (
-              <div
-                key={i}
-                className="h-96 animate-pulse rounded-2xl border border-white/8 bg-white/3"
-              />
-            ))
+          ? [0, 1].map((i) => <div key={i} className="h-96 animate-pulse rounded-2xl border border-white/8 bg-white/3" />)
           : sortedPlans.map((plan) => {
               const price = planPrice(plan);
               const isCurrent =
-                activePlanIds.has(plan.id) ||
-                (!!isSignedIn && plan.isDefault && activePlanIds.size === 0);
+                activePlanIds.has(plan.id) || (!!isSignedIn && plan.isDefault && activePlanIds.size === 0);
               const isFeatured = plan.id === featuredPlanId;
 
               return (
@@ -153,32 +120,19 @@ export function PricingPlans({
                       </span>
                     )}
                   </div>
-                  {plan.description && (
-                    <p className="mt-1.5 text-sm text-muted-foreground">
-                      {plan.description}
-                    </p>
-                  )}
+                  {plan.description && <p className="mt-1.5 text-sm text-muted-foreground">{plan.description}</p>}
 
                   <div className="mt-6 flex items-baseline gap-2">
-                    <span className="font-heading text-4xl font-semibold tracking-tight">
-                      {price.amount}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {price.unit}
-                    </span>
+                    <span className="font-heading text-4xl font-semibold tracking-tight">{price.amount}</span>
+                    <span className="text-sm text-muted-foreground">{price.unit}</span>
                   </div>
 
                   <ul className="mt-6 mb-8 flex-1 space-y-2.5">
                     {plan.features.length === 0 ? (
-                      <li className="text-sm text-muted-foreground">
-                        The core workspace: docs, canvas and the agent
-                      </li>
+                      <li className="text-sm text-muted-foreground">The core workspace: docs, canvas and the agent</li>
                     ) : (
                       plan.features.map((feature) => (
-                        <li
-                          key={feature.id}
-                          className="flex items-start gap-2.5 text-sm"
-                        >
+                        <li key={feature.id} className="flex items-start gap-2.5 text-sm">
                           <Check className="mt-0.5 size-4 shrink-0 text-primary" />
                           {feature.name}
                         </li>
@@ -220,15 +174,8 @@ function PlanAction({
 
   if (!isSignedIn) {
     return (
-      <Button
-        asChild
-        size="lg"
-        variant={isFeatured ? "default" : "outline"}
-        className="w-full"
-      >
-        <Link href="/sign-up">
-          {isPaid ? `Get ${plan.name}` : "Get started"}
-        </Link>
+      <Button asChild size="lg" variant={isFeatured ? "default" : "outline"} className="w-full">
+        <Link href="/sign-up">{isPaid ? `Get ${plan.name}` : "Get started"}</Link>
       </Button>
     );
   }
@@ -247,11 +194,7 @@ function PlanAction({
     }
     // Clerk only lets members with the billing permission (admins by default) manage the plan.
     if (!has?.({ permission: "org:sys_billing:manage" })) {
-      return (
-        <Note>
-          Ask an admin of {organization?.name ?? "your team"} to upgrade.
-        </Note>
-      );
+      return <Note>Ask an admin of {organization?.name ?? "your team"} to upgrade.</Note>;
     }
   }
 
@@ -264,12 +207,7 @@ function PlanAction({
       )}
       {/* CheckoutButton runs this button's onClick first, then opens Clerk's checkout drawer. */}
       <CheckoutButton planId={plan.id} planPeriod="month" for={payerType}>
-        <Button
-          size="lg"
-          variant={isFeatured ? "default" : "outline"}
-          className="w-full"
-          onClick={onCheckoutStart}
-        >
+        <Button size="lg" variant={isFeatured ? "default" : "outline"} className="w-full" onClick={onCheckoutStart}>
           Upgrade to {plan.name}
         </Button>
       </CheckoutButton>

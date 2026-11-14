@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import {
-  SubscriptionDetailsButton,
-  useSubscription,
-} from "@clerk/nextjs/experimental";
+import { SubscriptionDetailsButton, useSubscription } from "@clerk/nextjs/experimental";
 import { getActivePromptUsage } from "@/actions/usage";
 import { useUpgradeDialog } from "@/components/UpgradeDialog";
 
@@ -22,11 +19,7 @@ export function refreshPromptUsage() {
 // this month's agent prompts. Free plans get an Upgrade segment; paid plans open their subscription
 // details for members allowed to manage billing. `upgradeOnlyWhenOut` hides the Upgrade segment
 // until the prompts run out, for tighter spaces like the workspace header.
-export function PlanButton({
-  upgradeOnlyWhenOut = false,
-}: {
-  upgradeOnlyWhenOut?: boolean;
-}) {
+export function PlanButton({ upgradeOnlyWhenOut = false }: { upgradeOnlyWhenOut?: boolean }) {
   const { orgId, has } = useAuth();
   const payerType = orgId ? "organization" : "user";
   const { data: subscription } = useSubscription({ for: payerType });
@@ -36,8 +29,7 @@ export function PlanButton({
   // Refetch when switching between the personal account and an org, and after agent responses.
   useEffect(() => {
     let cancelled = false;
-    const load = () =>
-      getActivePromptUsage().then((next) => !cancelled && setUsage(next));
+    const load = () => getActivePromptUsage().then((next) => !cancelled && setUsage(next));
     load();
     window.addEventListener(USAGE_CHANGED_EVENT, load);
     return () => {
@@ -51,9 +43,8 @@ export function PlanButton({
   const { used, limit, isPaid } = usage;
   const isOut = used >= limit;
   const planName =
-    subscription?.subscriptionItems.find(
-      (item) => item.status === "active" && !item.plan.isDefault,
-    )?.plan.name ?? "Free";
+    subscription?.subscriptionItems.find((item) => item.status === "active" && !item.plan.isDefault)?.plan.name ??
+    "Free";
 
   const upgrade = () =>
     openUpgrade({
@@ -81,18 +72,11 @@ export function PlanButton({
     </button>
   );
 
-  const canManage =
-    isPaid && (!orgId || has?.({ permission: "org:sys_billing:manage" }));
+  const canManage = isPaid && (!orgId || has?.({ permission: "org:sys_billing:manage" }));
 
   return (
     <div className="flex h-8 items-center overflow-hidden rounded-full border border-white/10 bg-white/3 text-xs">
-      {canManage ? (
-        <SubscriptionDetailsButton for={payerType}>
-          {usageButton}
-        </SubscriptionDetailsButton>
-      ) : (
-        usageButton
-      )}
+      {canManage ? <SubscriptionDetailsButton for={payerType}>{usageButton}</SubscriptionDetailsButton> : usageButton}
       {!isPaid && (!upgradeOnlyWhenOut || isOut) && (
         <button
           type="button"

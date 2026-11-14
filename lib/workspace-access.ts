@@ -1,9 +1,8 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import { prisma } from "./prisma";
-import { workspaceOwnerSelect } from "./billing";
-import { X } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { workspaceOwnerSelect } from "@/lib/billing";
 
-// Org Workspaces are open to every member of that org; personal (org-less) ones only to their creator.
+// Org workspaces are open to every member of that org; personal (org-less) ones only to their creator.
 export async function canAccessWorkspace(workspaceId: string) {
   const { userId, orgId } = await auth();
   if (!userId) return false;
@@ -19,8 +18,6 @@ export async function canAccessWorkspace(workspaceId: string) {
 
   // The session only knows the active org, so check full membership for links into another org.
   const clerk = await clerkClient();
-  const { data: memberships } = await clerk.users.getOrganizationMembershipList(
-    { userId, limit: 100 },
-  );
+  const { data: memberships } = await clerk.users.getOrganizationMembershipList({ userId, limit: 100 });
   return memberships.some((m) => m.organization.id === workspace.clerkOrgId);
 }

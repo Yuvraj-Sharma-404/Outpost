@@ -10,23 +10,14 @@ const PROMPT_FEATURES = [
 
 // Everything is scoped to an "owner": a Clerk org id for org workspaces, or a Clerk user id for
 // personal ones. Clerk prefixes its ids, so they can't collide.
-export const workspaceOwnerSelect = {
-  clerkOrgId: true,
-  creator: { select: { clerkId: true } },
-} as const;
+export const workspaceOwnerSelect = { clerkOrgId: true, creator: { select: { clerkId: true } } } as const;
 
-export function workspaceOwnerId(workspace: {
-  clerkOrgId: string | null;
-  creator: { clerkId: string };
-}) {
+export function workspaceOwnerId(workspace: { clerkOrgId: string | null; creator: { clerkId: string } }) {
   return workspace.clerkOrgId ?? workspace.creator.clerkId;
 }
 
 export async function getWorkspaceOwnerId(workspaceId: string) {
-  const workspace = await prisma.workspace.findUniqueOrThrow({
-    where: { id: workspaceId },
-    select: workspaceOwnerSelect,
-  });
+  const workspace = await prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: workspaceOwnerSelect });
   return workspaceOwnerId(workspace);
 }
 
@@ -55,12 +46,8 @@ export async function getEntitlements(ownerId: string) {
   let promptLimit = FREE_MONTHLY_PROMPTS;
   if (paid) {
     const members = isOrg
-      ? ((
-          await clerk.organizations.getOrganization({
-            organizationId: ownerId,
-            includeMembersCount: true,
-          })
-        ).membersCount ?? 1)
+      ? ((await clerk.organizations.getOrganization({ organizationId: ownerId, includeMembersCount: true }))
+          .membersCount ?? 1)
       : 1;
     promptLimit = paid.perMember * members;
   }
@@ -83,17 +70,11 @@ function startOfMonthUtc() {
 export async function getPromptUsage(ownerId: string) {
   const [{ promptLimit, isPaid }, used] = await Promise.all([
     getEntitlements(ownerId),
-    prisma.agentPrompt.count({
-      where: { ownerId, createdAt: { gte: startOfMonthUtc() } },
-    }),
+    prisma.agentPrompt.count({ where: { ownerId, createdAt: { gte: startOfMonthUtc() } } }),
   ]);
   return { used, limit: promptLimit, isPaid };
 }
 
-export async function recordPrompt(
-  ownerId: string,
-  userId: string,
-  workspaceId: string,
-) {
+export async function recordPrompt(ownerId: string, userId: string, workspaceId: string) {
   await prisma.agentPrompt.create({ data: { ownerId, userId, workspaceId } });
 }

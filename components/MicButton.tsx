@@ -10,11 +10,8 @@ type Recognition = {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
-  onresult: (event: {
-    results: ArrayLike<ArrayLike<{ transcript: string }>>;
-  }) => void;
+  onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
   onend: () => void;
-  onerror: (event: { error: string }) => void;
   start: () => void;
   stop: () => void;
   abort: () => void;
@@ -22,14 +19,11 @@ type Recognition = {
 type RecognitionConstructor = new () => Recognition;
 
 function getRecognition() {
-  const w = window as unknown as Record<
-    string,
-    RecognitionConstructor | undefined
-  >;
+  const w = window as unknown as Record<string, RecognitionConstructor | undefined>;
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 }
 
-// Support is only knowable in the browser; the server can't know, so it renders the disabled state.
+// Support is only knowable in the browser; the server renders no button (e.g. Firefox never shows it).
 const noopSubscribe = () => () => {};
 const isSupported = () => getRecognition() !== undefined;
 const isSupportedOnServer = () => false;
@@ -46,33 +40,13 @@ export function MicButton({
   disabled?: boolean;
   className?: string;
 }) {
-  const supported = useSyncExternalStore(
-    noopSubscribe,
-    isSupported,
-    isSupportedOnServer,
-  );
+  const supported = useSyncExternalStore(noopSubscribe, isSupported, isSupportedOnServer);
   const [listening, setListening] = useState(false);
-  const [failed, setFailed] = useState(false);
   const recognitionRef = useRef<Recognition | null>(null);
 
   useEffect(() => () => recognitionRef.current?.abort(), []);
 
-  if (!supported || failed) {
-    return (
-      <span title="Voice input isn't supported in this browser. Try Chrome or Edge.">
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          disabled
-          className={className}
-          aria-label="Voice input not supported"
-        >
-          <Mic className="size-4 opacity-40" />
-        </Button>
-      </span>
-    );
-  }
+  if (!supported) return null;
 
   const toggle = () => {
     if (listening) {
@@ -89,20 +63,10 @@ export function MicButton({
 
     const base = value.trim() ? `${value.trim()} ` : "";
     recognition.onresult = (event) => {
-      const spoken = Array.from(
-        event.results,
-        (result) => result[0].transcript,
-      ).join("");
+      const spoken = Array.from(event.results, (result) => result[0].transcript).join("");
       onChange(base + spoken);
     };
     recognition.onend = () => setListening(false);
-    recognition.onerror = (event) => {
-      setListening(false);
-      // "network" / "service-not-allowed" = the browser blocks its speech service (e.g. Brave)
-      if (event.error === "network" || event.error === "service-not-allowed") {
-        setFailed(true);
-      }
-    };
 
     recognitionRef.current = recognition;
     recognition.start();

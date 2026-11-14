@@ -1,8 +1,10 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
 import { currentUser } from "@clerk/nextjs/server";
+import { prisma } from "@/lib/prisma";
 
+// Looks up the local User row by clerkId, creating it on first sight.
+// Plans and subscriptions live in Clerk, not here.
 export async function checkUser() {
   const clerkUser = await currentUser();
   if (!clerkUser) return null;
@@ -20,10 +22,8 @@ export async function checkUser() {
     data: {
       clerkId: clerkUser.id,
       email,
-      name:
-        `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() ||
-        null,
-      ImageUrl: clerkUser.imageUrl,
+      name: `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() || null,
+      imageUrl: clerkUser.imageUrl,
     },
   });
 }
