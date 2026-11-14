@@ -1,20 +1,23 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
-import { Button } from "./ui/button";
+import { usePathname } from "next/navigation";
 import {
-  OrganizationSwitcher,
   Show,
   SignInButton,
   SignUpButton,
-  useAuth,
   UserButton,
+  OrganizationSwitcher,
+  useAuth,
 } from "@clerk/nextjs";
-import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { PlanButton } from "@/components/PlanButton";
 
-const SiteHeader = () => {
+// Shared across every route (root layout). The landing page gets its section links and a way into
+// the app; inside the app, the logo leads home to the dashboard and the plan button takes its place.
+export function SiteHeader() {
   const pathname = usePathname();
-
   const { isSignedIn } = useAuth();
   const isLandingPage = pathname === "/";
 
@@ -33,59 +36,58 @@ const SiteHeader = () => {
           priority
         />
       </Link>
-
       {isLandingPage && (
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
           <Link
-            href={"#product"}
+            href="#product"
             className="transition-colors hover:text-foreground"
           >
             Product
           </Link>
           <Link
-            href={"#how-it-works"}
+            href="#how-it-works"
             className="transition-colors hover:text-foreground"
           >
             How it works
           </Link>
           <Link
-            href={"#pricing"}
+            href="#pricing"
             className="transition-colors hover:text-foreground"
           >
             Pricing
           </Link>
         </nav>
       )}
-
       <div className="flex items-center gap-3">
+        {/* <Show> swaps branches once Clerk resolves the session, so the header reflects real auth state */}
+        {/* Modal mode opens Clerk's form over the page; /sign-in and /sign-up stay for redirects. */}
         <Show when="signed-out">
           <SignInButton mode="modal">
             <Button variant="ghost" size="sm">
               Sign in
             </Button>
           </SignInButton>
-
           <SignUpButton mode="modal">
             <Button size="sm">Get started</Button>
           </SignUpButton>
         </Show>
-
         <Show when="signed-in">
+          {/* Membership-optional: hidePersonal=false lets a solo user stay on their personal
+              account instead of being forced to create/join an org. */}
           <OrganizationSwitcher
             afterCreateOrganizationUrl="/dashboard"
             afterSelectOrganizationUrl="/dashboard"
           />
-          {isLandingPage && (
+          {isLandingPage ? (
             <Button asChild size="sm">
               <Link href="/dashboard">Dashboard</Link>
             </Button>
+          ) : (
+            <PlanButton />
           )}
-
           <UserButton />
         </Show>
       </div>
     </header>
   );
-};
-
-export default SiteHeader;
+}
