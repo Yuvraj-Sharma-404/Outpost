@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useEditor, useIsEditing } from "tldraw";
+import { KeyRound, Link, Trash2, TableProperties } from "lucide-react";
 import {
   HEADER_HEIGHT,
   ROW_HEIGHT,
@@ -11,40 +12,51 @@ import {
 
 export function EntityTableComponent({ shape }: { shape: EntityTableShape }) {
   const editor = useEditor();
-  // Editing state is a tldraw signal; useIsEditing subscribes to it so this re-renders on change.
   const isEditing = useIsEditing(shape.id);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const { rows, tableName, w } = shape.props;
-  // Computed from the rows, not props.h, which only updates on resize and can be stale.
   const height = getTableHeight(rows.length);
+
+  // Clear the row-level editing when the user exits the shape's edit mode.
+  useEffect(() => {
+    if (!isEditing) setEditingRowId(null);
+  }, [isEditing]);
 
   const updateShape = (props: Partial<EntityTableShape["props"]>) =>
     editor.updateShape({ id: shape.id, type: "entity-table", props });
-  const setRows = (next: EntityRow[]) => updateShape({ rows: next, h: getTableHeight(next.length) });
+  const setRows = (next: EntityRow[]) =>
+    updateShape({ rows: next, h: getTableHeight(next.length) });
   const updateRow = (rowId: string, patch: Partial<EntityRow>) =>
     setRows(rows.map((r) => (r.id === rowId ? { ...r, ...patch } : r)));
 
   const addRow = () => {
     const row = newRow();
     setRows([...rows, row]);
-    // Start editing the new row right away.
     setEditingRowId(row.id);
   };
 
+  // Index of the row being edited — drives the floating bar's vertical position.
+  const editingRowIndex = editingRowId
+    ? rows.findIndex((r) => r.id === editingRowId)
+    : -1;
+  const editingRow = editingRowIndex >= 0 ? rows[editingRowIndex] : null;
+
   return (
-    // No overflow-hidden here, so "+ Add row" can render below the table; the inner div clips instead.
+    // No overflow-hidden on the outer wrapper so the floating action bar and the "+ Add column"
+    // button can render outside the table card without being clipped.
     <div
-      // pointer-events always on: the arrow tool needs to hit-test the table to bind to it.
       style={{ width: w, height, pointerEvents: "auto" }}
-      className="relative text-left shadow-lg"
-      // Only swallow events while editing, so the shape can still be selected and dragged.
+      className="relative text-left"
       onPointerDown={(e) => isEditing && e.stopPropagation()}
     >
-      <div className="h-full overflow-hidden rounded-md border border-white/15 bg-card">
+      {/* ── Table card ─────────────────────────────────────────────────── */}
+      <div className="h-full overflow-hidden rounded-lg border border-white/10 bg-card shadow-lg">
+        {/* Header */}
         <div
           style={{ height: HEADER_HEIGHT }}
-          className="flex items-center bg-primary/15 px-2.5 text-sm font-semibold text-foreground"
+          className="flex items-center gap-2 border-b border-white/8 bg-primary/10 px-3 text-sm font-semibold text-foreground"
         >
+          <TableProperties size={14} className="shrink-0 text-muted-foreground" />
           {isEditing ? (
             <input
               value={tableName}
@@ -57,56 +69,64 @@ export function EntityTableComponent({ shape }: { shape: EntityTableShape }) {
           )}
         </div>
 
+        {/* Rows */}
         {rows.map((row) => {
           const isEditingRow = isEditing && editingRowId === row.id;
-          const doneOnEnter = (e: React.KeyboardEvent) => e.key === "Enter" && setEditingRowId(null);
+          const doneOnEnter = (e: React.KeyboardEvent) =>
+            e.key === "Enter" && setEditingRowId(null);
+
           return (
             <div
               key={row.id}
               style={{ height: ROW_HEIGHT }}
-              className="flex items-center gap-1.5 border-t border-white/8 px-2.5 text-xs"
+              className={`flex items-center gap-2 border-t border-white/6 px-3 text-xs ${
+                isEditingRow ? "bg-black/40" : ""
+              }`}
               onDoubleClick={() => isEditing && setEditingRowId(row.id)}
             >
-              <KeyBadge label="PK" on={row.isPK} editing={isEditingRow} onToggle={() => updateRow(row.id, { isPK: !row.isPK })} />
-              <KeyBadge label="FK" on={row.isFK} editing={isEditingRow} onToggle={() => updateRow(row.id, { isFK: !row.isFK })} />
-
               {isEditingRow ? (
+                /* ── Inline editing: name + type inputs ───────────────── */
                 <>
                   <input
                     value={row.name}
-                    onChange={(e) => updateRow(row.id, { name: e.target.value })}
+                    onChange={(e) =>
+                      updateRow(row.id, { name: e.target.value })
+                    }
                     onKeyDown={doneOnEnter}
-                    className="min-w-0 flex-1 bg-transparent outline-none"
+                    className="min-w-0 flex-1 rounded bg-black/60 px-2 py-0.5 outline-none"
                     placeholder="column_name"
                     autoFocus
                   />
                   <input
                     value={row.dataType}
-                    onChange={(e) => updateRow(row.id, { dataType: e.target.value })}
+                    onChange={(e) =>
+                      updateRow(row.id, { dataType: e.target.value })
+                    }
                     onKeyDown={doneOnEnter}
-                    className="w-24 shrink-0 bg-transparent text-right text-muted-foreground outline-none"
+                    className="w-24 shrink-0 rounded bg-black/60 px-2 py-0.5 text-right text-muted-foreground outline-none"
                     placeholder="type"
                   />
-                  <button
-                    onClick={() => setEditingRowId(null)}
-                    title="Done editing row"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    ✓
-                  </button>
-                  <button
-                    onClick={() => setRows(rows.filter((r) => r.id !== row.id))}
-                    title="Remove row"
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    ×
-                  </button>
                 </>
               ) : (
+                /* ── Read-only view: name, badges, type ───────────────── */
                 <>
-                  <span className={`flex-1 truncate ${row.name ? "" : "italic text-muted-foreground/60"}`}>
-                    {row.name || "unnamed column"}
+                  <span
+                    className={`flex-1 truncate ${
+                      row.name ? "" : "italic text-muted-foreground/60"
+                    }`}
+                  >
+                    {row.name || "unnamed"}
                   </span>
+                  {row.isPK && (
+                    <span className="rounded px-1 py-px text-[10px] font-semibold text-primary">
+                      PK
+                    </span>
+                  )}
+                  {row.isFK && (
+                    <span className="rounded px-1 py-px text-[10px] font-semibold text-blue-400">
+                      FK
+                    </span>
+                  )}
                   <span className="text-muted-foreground">{row.dataType}</span>
                 </>
               )}
@@ -115,29 +135,74 @@ export function EntityTableComponent({ shape }: { shape: EntityTableShape }) {
         })}
       </div>
 
+      {/* ── Floating action bar (outside the card, to the right) ────── */}
+      {isEditing && editingRow && (
+        <div
+          className="absolute flex items-center gap-0.5 rounded-xl border border-white/10 bg-card p-1 shadow-xl"
+          style={{
+            top:
+              HEADER_HEIGHT +
+              editingRowIndex * ROW_HEIGHT +
+              ROW_HEIGHT / 2,
+            left: w + 8,
+            transform: "translateY(-50%)",
+          }}
+        >
+          {/* PK toggle */}
+          <button
+            onClick={() =>
+              updateRow(editingRow.id, { isPK: !editingRow.isPK })
+            }
+            title="Toggle primary key"
+            className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+              editingRow.isPK
+                ? "bg-primary/15 text-primary"
+                : "text-muted-foreground/50 hover:text-muted-foreground"
+            }`}
+          >
+            <KeyRound size={12} />
+            PK
+          </button>
+
+          {/* FK toggle */}
+          <button
+            onClick={() =>
+              updateRow(editingRow.id, { isFK: !editingRow.isFK })
+            }
+            title="Toggle foreign key"
+            className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+              editingRow.isFK
+                ? "bg-white/10 text-foreground"
+                : "text-muted-foreground/50 hover:text-muted-foreground"
+            }`}
+          >
+            <Link size={12} />
+            FK
+          </button>
+
+          {/* Delete */}
+          <button
+            onClick={() => {
+              setEditingRowId(null);
+              setRows(rows.filter((r) => r.id !== editingRow.id));
+            }}
+            title="Remove column"
+            className="flex items-center rounded-lg px-1.5 py-1 text-destructive/70 transition-colors hover:text-destructive"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* ── Add column button ──────────────────────────────────────── */}
       {isEditing && (
         <button
           onClick={addRow}
-          className="absolute inset-x-0 top-full mt-1 rounded-md border border-white/15 bg-card py-1 text-xs text-muted-foreground shadow-lg hover:bg-white/5 hover:text-foreground"
+          className="absolute inset-x-0 top-full mt-1 rounded-lg border border-white/10 bg-card py-1.5 text-xs text-muted-foreground shadow-lg hover:bg-white/5 hover:text-foreground"
         >
-          + Add row
+          + Add column
         </button>
       )}
     </div>
-  );
-}
-
-// PK/FK tag: shown only when set, and a toggle button while its row is being edited.
-function KeyBadge({ label, on, editing, onToggle }: { label: "PK" | "FK"; on: boolean; editing: boolean; onToggle: () => void }) {
-  const color = label === "PK" ? "bg-primary/20 text-primary" : "bg-accent text-accent-foreground";
-  if (!editing) return on ? <span className={`rounded px-1 text-[10px] font-medium ${color}`}>{label}</span> : null;
-  return (
-    <button
-      onClick={onToggle}
-      title={label === "PK" ? "Toggle primary key" : "Toggle foreign key"}
-      className={`rounded px-1 text-[10px] font-medium ${on ? color : "text-muted-foreground/40 hover:text-muted-foreground"}`}
-    >
-      {label}
-    </button>
   );
 }

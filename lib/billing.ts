@@ -27,6 +27,7 @@ export async function getEntitlements(ownerId: string) {
   const clerk = await clerkClient();
   const isOrg = ownerId.startsWith("org_");
   const features = new Set<string>();
+  let hasActivePaidPlan = false;
 
   try {
     const subscription = isOrg
@@ -35,6 +36,7 @@ export async function getEntitlements(ownerId: string) {
     for (const item of subscription.subscriptionItems) {
       // past_due keeps access while Clerk retries the payment.
       if (item.status === "active" || item.status === "past_due") {
+        if (!item.plan?.isDefault) hasActivePaidPlan = true;
         item.plan?.features.forEach((feature) => features.add(feature.slug));
       }
     }
@@ -42,22 +44,27 @@ export async function getEntitlements(ownerId: string) {
     // No subscription (or Clerk unreachable): treat as the free plan.
   }
 
-  const paid = PROMPT_FEATURES.find(({ feature }) => features.has(feature));
+  const promptFeature = PROMPT_FEATURES.find(({ feature }) => features.has(feature));
+  const isPaid = !!promptFeature || hasActivePaidPlan;
+
   let promptLimit = FREE_MONTHLY_PROMPTS;
-  if (paid) {
+  if (isPaid) {
     const members = isOrg
       ? ((await clerk.organizations.getOrganization({ organizationId: ownerId, includeMembersCount: true }))
           .membersCount ?? 1)
       : 1;
-    promptLimit = paid.perMember * members;
+    // Use the matched feature's allowance, or fall back to the smallest paid tier when the plan's
+    // feature slugs haven't been configured in Clerk yet.
+    const perMember = promptFeature?.perMember ?? PROMPT_FEATURES[PROMPT_FEATURES.length - 1].perMember;
+    promptLimit = perMember * members;
   }
 
   return {
-    isPaid: !!paid,
+    isPaid,
     promptLimit,
-    unlimitedWorkspaces: features.has("unlimited_workspaces"),
-    publicSharing: features.has("public_sharing"),
-    pdfExport: features.has("pdf_export"),
+    unlimitedWorkspaces: isPaid || features.has("unlimited_workspaces"),
+    publicSharing: isPaid || features.has("public_sharing"),
+    pdfExport: isPaid || features.has("pdf_export"),
   };
 }
 
