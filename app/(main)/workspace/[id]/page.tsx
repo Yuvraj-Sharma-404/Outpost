@@ -75,7 +75,7 @@ export default async function WorkspacePage({
             <EditableWorkspaceName workspaceId={id} initialName={workspace.name} />
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/3 p-1">
+          <div data-no-transition className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/3 p-1">
             {(["doc", "both", "canvas"] as const).map((mode) => (
               <Button
                 key={mode}
@@ -84,7 +84,10 @@ export default async function WorkspacePage({
                 size="sm"
                 className="capitalize"
               >
-                <Link href={mode === "both" ? `/workspace/${id}` : `/workspace/${id}?view=${mode}`}>
+                <Link
+                  data-no-transition
+                  href={mode === "both" ? `/workspace/${id}` : `/workspace/${id}?view=${mode}`}
+                >
                   {mode === "doc" ? "Document" : mode}
                 </Link>
               </Button>

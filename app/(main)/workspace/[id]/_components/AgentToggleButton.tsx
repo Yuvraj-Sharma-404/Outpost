@@ -32,7 +32,7 @@ export function AgentToggleButton({ workspaceId, initialPrompt }: { workspaceId:
 
   return (
     <>
-      <Button size="sm" className="gap-1.5" onClick={() => setIsOpen((v) => !v)}>
+      <Button size="sm" className="gap-1.5 transition-all duration-200" onClick={() => setIsOpen((v) => !v)}>
         {isOpen ? (
           <>
             <X className="size-4" />
@@ -45,7 +45,12 @@ export function AgentToggleButton({ workspaceId, initialPrompt }: { workspaceId:
           </>
         )}
       </Button>
-      {isOpen && <AgentChatPanel chat={chat} isReady={!!canvasEditor || !!docEditor} />}
+      <AgentChatPanel
+        chat={chat}
+        isReady={!!canvasEditor || !!docEditor}
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+      />
     </>
   );
 }

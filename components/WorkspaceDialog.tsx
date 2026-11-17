@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTransitionRouter } from "@/components/PageTransition";
 import { createWorkspace, updateWorkspace } from "@/actions/workspace";
 import { useUpgradeDialog } from "@/components/UpgradeDialog";
 import { UPGRADE_REASONS } from "@/lib/plan-limits";
@@ -55,7 +56,7 @@ export function WorkspaceDialog({
 function WorkspaceForm({ workspace, onDone }: { workspace?: EditableWorkspace; onDone: () => void }) {
   const [name, setName] = useState(workspace?.name ?? "");
   const [description, setDescription] = useState(workspace?.description ?? "");
-  const router = useRouter();
+  const router = useTransitionRouter();
   const { fn: createWorkspaceFn, loading: creating } = useFetch(createWorkspace);
   const { fn: updateWorkspaceFn, loading: updating } = useFetch(updateWorkspace);
   const loading = creating || updating;

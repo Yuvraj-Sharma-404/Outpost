@@ -90,6 +90,8 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* Keep scrollbars dark so they don't flash white against the dark UI. */
+    scrollbar-color: oklch(0.3 0 0) transparent;
   }
 
   body {
@@ -98,6 +100,23 @@
 
   html {
     @apply font-sans;
+  }
+
+  /* Chromium/Safari — thin dark scrollbar track + thumb so panels like the
+     doc editor don't show a bright white bar next to the resize handle. */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.3 0 0);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.4 0 0);
   }
 
   h1,
@@ -126,14 +145,18 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(ellipse 40% 50% at 50% 42%,
-        oklch(0.78 0.16 60),
-        oklch(0.74 0.16 55 / 0.55) 45%,
-        oklch(1 0 0 / 0.45) 75%);
+    background: radial-gradient(
+      ellipse 40% 50% at 50% 42%,
+      oklch(0.78 0.16 60),
+      oklch(0.74 0.16 55 / 0.55) 45%,
+      oklch(1 0 0 / 0.45) 75%
+    );
     mask-image:
       url("/textures/topo.svg"),
       radial-gradient(ellipse 75% 70% at 50% 45%, black 30%, transparent 85%);
-    mask-size: cover, 100% 100%;
+    mask-size:
+      cover,
+      100% 100%;
     mask-position: center;
     mask-repeat: no-repeat;
     mask-composite: intersect;
@@ -187,4 +210,19 @@
       animation-range: 0 500px;
     }
   }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+html,
+body,
+#root {
+  scroll-behavior: smooth !important;
 }

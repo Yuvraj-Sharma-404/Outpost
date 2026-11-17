@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button";
 import { MapAnnotations } from "./_components/MapAnnotations";
 import { PricingPlans } from "@/components/PricingPlans";
 import { AUDIENCES, STEPS, SURFACES } from "./_data/landing";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PricingTable } from "@clerk/nextjs";
 
 const PRICING_TAB =
   "rounded-full px-5 py-1.5 data-active:bg-primary dark-active:text-primary-foreground dark:data-active:bg-primary dark:data-active:text-primary-foreground";
