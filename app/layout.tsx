@@ -27,6 +27,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: "Outpost: Agentic Workspace",
   description:
     "An AI agent that draws and writes alongside you and your team, live.",
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <html
         lang="en"
+        data-scroll-behavior="smooth"
         className={`dark ${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
       >
         <body className="min-h-full flex flex-col">

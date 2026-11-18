@@ -54,7 +54,6 @@ export default function Home() {
               aria-label="Outpost walkthrough: the agent draws an architecture diagram and writes the spec"
               className="size-full object-cover"
             >
-              <source src="/videos/hero.webm" type="video/webm" />
               <source src="/videos/hero.mp4" type="video/mp4" />
             </video>
           </div>

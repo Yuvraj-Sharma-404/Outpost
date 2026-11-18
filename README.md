@@ -278,7 +278,49 @@ In the project root, you can execute:
 | `npm run build` | Compiles an optimized production build of the Next.js application. |
 | `npm run start` | Runs the compiled production server. |
 | `npm run lint` | Runs ESLint to check for code quality and style issues. |
+| `npm run test` | Executes the complete Playwright end-to-end test suite. |
+| `npm run test:headed` | Runs Playwright tests with a visible browser window. |
+| `npm run test:ui` | Opens the interactive Playwright Test UI runner. |
+| `npm run test:report` | Serves the generated Playwright HTML test report. |
 | `npm run postinstall` | Automatically regenerates the Prisma client upon dependency installation. |
+
+---
+
+## 🧪 Testing with Playwright
+
+Outpost includes a comprehensive end-to-end testing suite powered by [Playwright](https://playwright.dev).
+
+### Running Tests
+
+```bash
+# Run all tests across desktop, laptop, tablet, and mobile viewports
+npm run test
+
+# Run tests with visible browser UI
+npm run test:headed
+
+# Launch interactive Playwright test runner UI
+npm run test:ui
+
+# Run a specific test suite
+npx playwright test tests/e2e/routes/routes.spec.ts
+
+# Run tests on a specific browser/viewport project
+npx playwright test --project=Desktop-Chrome
+npx playwright test --project=Mobile-Chrome
+```
+
+### Viewing Test Reports & Traces
+
+After test execution, generate and inspect the detailed HTML report:
+```bash
+npm run test:report
+```
+
+For diagnosing failed tests, view the recorded trace file:
+```bash
+npx playwright show-trace test-results/<test-folder>/trace.zip
+```
 
 ---
 
