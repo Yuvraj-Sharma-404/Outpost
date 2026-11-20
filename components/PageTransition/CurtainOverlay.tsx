@@ -38,7 +38,6 @@ export function CurtainOverlay({
   onExitComplete,
 }: CurtainOverlayProps) {
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [showSlowLoader, setShowSlowLoader] = useState(false);
 
   const isVisible = status !== "idle";
   const isEntering = status === "entering";
@@ -52,18 +51,6 @@ export function CurtainOverlay({
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-
-  // For pages taking longer (e.g. 5-6s), show subtle Outpost loading pulse after 400ms
-  useEffect(() => {
-    if (isWaiting) {
-      const timer = setTimeout(() => {
-        setShowSlowLoader(true);
-      }, 1000);
-      return () => clearTimeout(timer);
-    } else {
-      setShowSlowLoader(false);
-    }
-  }, [isWaiting]);
 
   if (!isVisible) return null;
 
@@ -124,11 +111,11 @@ export function CurtainOverlay({
                 }
               }}
             >
-              {/* On the final curtain (App Background layer), show refined branded badge if page is slow */}
+              {/* On the final curtain (App Background layer), show branded badge */}
               {isFinalLayer && (
                 <div
                   className={`flex size-full items-center justify-center transition-all duration-500 ease-out ${
-                    showSlowLoader
+                    !isExiting
                       ? "opacity-100 scale-100"
                       : "opacity-0 scale-95"
                   }`}

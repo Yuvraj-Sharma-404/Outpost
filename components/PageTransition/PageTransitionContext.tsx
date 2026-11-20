@@ -151,23 +151,6 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     [status],
   );
 
-  // Detect when Next.js updates the pathname
-  useEffect(() => {
-    if (status === "entering" || status === "waiting") {
-      const currentNorm = normalize(pathname);
-      const targetNorm = targetPathRef.current;
-
-      // If we reached the target route, wait for paint and signal ready
-      if (!targetNorm || currentNorm === targetNorm) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            markPageReady();
-          });
-        });
-      }
-    }
-  }, [pathname, status, markPageReady]);
-
   // Listen to browser Back and Forward (popstate)
   useEffect(() => {
     const handlePopState = () => {
