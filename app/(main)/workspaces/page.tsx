@@ -7,7 +7,6 @@ import { withLastActivity, workspaceCardSelect } from "@/lib/workspace-status";
 import { Button } from "@/components/ui/button";
 import { WorkspaceDialog } from "@/components/WorkspaceDialog";
 import { WorkspaceBoard } from "./_components/WorkspaceBoard";
-import { WorkspacesReadinessCoordinator } from "./_components/WorkspacesReadinessCoordinator";
 
 export default async function WorkspacesPage() {
   const user = await checkUser();
@@ -22,7 +21,6 @@ export default async function WorkspacesPage() {
 
   return (
     <div className="p-8">
-      <WorkspacesReadinessCoordinator />
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">{orgName}</p>
