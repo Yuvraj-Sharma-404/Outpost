@@ -16,6 +16,7 @@ import type { SupabaseYjsProvider } from "@/lib/supabase-yjs-provider";
 import { toBase64 } from "@/lib/base64";
 import { colorForUser } from "@/lib/utils";
 import { outpostDarkTheme } from "@/lib/blocknote-theme";
+import { DocumentSkeleton } from "@/components/skeletons/DocumentSkeleton";
 
 const SAVE_DEBOUNCE_MS = 1000;
 
@@ -30,7 +31,7 @@ export function DocEditor({ workspaceId, initialContent, initialState }: DocEdit
   const collab = useCollaborativeDoc(workspaceId, initialState);
 
   if (!collab || !user) {
-    return <div className="p-6 text-sm text-muted-foreground">Loading document...</div>;
+    return <DocumentSkeleton />;
   }
 
   return (

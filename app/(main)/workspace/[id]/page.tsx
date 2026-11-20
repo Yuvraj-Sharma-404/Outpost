@@ -11,7 +11,11 @@ import { DocEditor } from "@/components/DocEditorLoader";
 import { CanvasEditor } from "./_components/CanvasEditor";
 import { AgentToggleButton } from "./_components/AgentToggleButton";
 import { ShareDialog } from "./_components/ShareDialog";
-import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/billing";
+import {
+  getEntitlements,
+  workspaceOwnerId,
+  workspaceOwnerSelect,
+} from "@/lib/billing";
 import { PlanButton } from "@/components/PlanButton";
 import { WorkspaceEditorsProvider } from "@/components/WorkspaceEditorsContext";
 import {
@@ -55,7 +59,7 @@ export default async function WorkspacePage({
 
   return (
     // Lets header UI (agent panel, Share dialog) reach the live doc and canvas editors.
-    <WorkspaceEditorsProvider>
+    <WorkspaceEditorsProvider view={view}>
       <div className="flex h-dvh flex-col overflow-hidden">
         {/* Logo (back to dashboard) and name left, view switcher centered, actions right. */}
         <header className="flex h-14 shrink-0 items-center border-b border-white/6 bg-background px-4">
@@ -72,10 +76,16 @@ export default async function WorkspacePage({
                 className="size-6"
               />
             </Link>
-            <EditableWorkspaceName workspaceId={id} initialName={workspace.name} />
+            <EditableWorkspaceName
+              workspaceId={id}
+              initialName={workspace.name}
+            />
           </div>
 
-          <div data-no-transition className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/3 p-1">
+          <div
+            data-no-transition
+            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/3 p-1"
+          >
             {(["doc", "both", "canvas"] as const).map((mode) => (
               <Button
                 key={mode}
@@ -86,7 +96,11 @@ export default async function WorkspacePage({
               >
                 <Link
                   data-no-transition
-                  href={mode === "both" ? `/workspace/${id}` : `/workspace/${id}?view=${mode}`}
+                  href={
+                    mode === "both"
+                      ? `/workspace/${id}`
+                      : `/workspace/${id}?view=${mode}`
+                  }
                 >
                   {mode === "doc" ? "Document" : mode}
                 </Link>
@@ -103,12 +117,19 @@ export default async function WorkspacePage({
               canShare={entitlements.publicSharing}
               canExportPdf={entitlements.pdfExport}
             />
-            <AgentToggleButton workspaceId={id} initialPrompt={typeof prompt === "string" ? prompt : undefined} />
+            <AgentToggleButton
+              workspaceId={id}
+              initialPrompt={typeof prompt === "string" ? prompt : undefined}
+            />
           </div>
         </header>
 
         {/* key gives each view a fresh panel group, so an old layout isn't applied to new panels */}
-        <ResizablePanelGroup key={view} orientation="horizontal" className="flex-1">
+        <ResizablePanelGroup
+          key={view}
+          orientation="horizontal"
+          className="flex-1"
+        >
           {showDoc && (
             <ResizablePanel defaultSize={35} minSize={20}>
               <DocEditor
@@ -116,7 +137,9 @@ export default async function WorkspacePage({
                 workspaceId={id}
                 initialContent={workspace.doc?.content as Block[] | null}
                 initialState={
-                  workspace.doc?.yjsState ? Buffer.from(workspace.doc.yjsState).toString("base64") : null
+                  workspace.doc?.yjsState
+                    ? Buffer.from(workspace.doc.yjsState).toString("base64")
+                    : null
                 }
               />
             </ResizablePanel>
@@ -126,7 +149,9 @@ export default async function WorkspacePage({
             <ResizablePanel defaultSize={75} minSize={20}>
               <CanvasEditor
                 workspaceId={id}
-                initialSnapshot={workspace.canvas?.content as TLEditorSnapshot | null}
+                initialSnapshot={
+                  workspace.canvas?.content as TLEditorSnapshot | null
+                }
               />
             </ResizablePanel>
           )}

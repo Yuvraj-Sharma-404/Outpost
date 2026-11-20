@@ -9,6 +9,7 @@ import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/b
 import { Badge } from "@/components/ui/badge";
 import { DocViewer } from "@/components/DocEditorLoader";
 import { CanvasViewer } from "./_components/CanvasViewer";
+import { SharedReadinessCoordinator } from "./_components/SharedReadinessCoordinator";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 
 // Shared links are private-by-obscurity, so keep them out of search engines.
@@ -33,6 +34,7 @@ export default async function SharedPage({ params }: PageProps<"/shared/[token]"
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
+      <SharedReadinessCoordinator />
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/6 bg-background px-4">
         <Link href="/" className="flex size-8 items-center justify-center rounded-md transition-opacity hover:opacity-80">
           <Image src="/brand/mascot-dark.png" alt="Outpost" width={24} height={24} className="size-6" />

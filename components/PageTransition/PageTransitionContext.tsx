@@ -59,6 +59,14 @@ function normalize(path: string): string {
   return clean.replace(/\/+$/, "") || "/";
 }
 
+// Routes with rich collaborative editors (DocEditor + CanvasEditor) coordinate their own
+// readiness once their editors mount and connect, rather than dismissing on simple pathname match.
+function requiresCustomReadiness(path: string | null): boolean {
+  if (!path) return false;
+  const clean = normalize(path);
+  return clean.startsWith("/workspace/") || clean.startsWith("/shared/");
+}
+
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<TransitionStatus>("idle");
   const [targetPath, setTargetPath] = useState<string | null>(null);
@@ -156,6 +164,12 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     if (status === "entering" || status === "waiting") {
       const currentNorm = normalize(pathname);
       const targetNorm = targetPathRef.current;
+
+      // Routes requiring custom client readiness (e.g. workspace and shared editors)
+      // signal readiness themselves once their critical client components have mounted.
+      if (requiresCustomReadiness(targetNorm)) {
+        return;
+      }
 
       // If we reached the target route, wait for paint and signal ready
       if (!targetNorm || currentNorm === targetNorm) {

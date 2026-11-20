@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { fromBase64, toBase64 } from "@/lib/base64";
 
 const PEER_SYNC_WAIT_MS = 500;
+const CONNECTION_FALLBACK_TIMEOUT_MS = 3500;
 
 // Syncs a Yjs document between everyone viewing the same doc, over a Supabase Realtime channel.
 // Three broadcast events: "update" (doc changes), "awareness" (cursors/names) and "sync-request"
@@ -24,6 +25,7 @@ export class SupabaseYjsProvider {
   private subscribed = false;
   private isReady = false;
   private readyTimeout?: ReturnType<typeof setTimeout>;
+  private connectionTimeout?: ReturnType<typeof setTimeout>;
 
   // onReady fires once, shortly after joining (giving peers a moment to send unsaved edits),
   // or right away if Realtime can't connect, so the editor still opens with the saved state.
@@ -34,6 +36,7 @@ export class SupabaseYjsProvider {
   ) {
     this.awareness = new Awareness(doc);
     this.channel = supabase.channel(`doc:${roomId}`, { config: { broadcast: { self: false } } });
+    this.connectionTimeout = setTimeout(this.markReady, CONNECTION_FALLBACK_TIMEOUT_MS);
 
     this.channel
       .on("broadcast", { event: "update" }, ({ payload }) => {
@@ -78,6 +81,7 @@ export class SupabaseYjsProvider {
 
   private markReady = () => {
     clearTimeout(this.readyTimeout);
+    clearTimeout(this.connectionTimeout);
     if (this.isReady) return;
     this.isReady = true;
     this.onReady();
@@ -97,6 +101,7 @@ export class SupabaseYjsProvider {
 
   destroy() {
     clearTimeout(this.readyTimeout);
+    clearTimeout(this.connectionTimeout);
     this.isReady = true;
     // Tell peers our cursor is gone before leaving.
     removeAwarenessStates(this.awareness, [this.doc.clientID], "destroy");

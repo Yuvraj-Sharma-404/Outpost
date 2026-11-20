@@ -53,12 +53,12 @@ export function CurtainOverlay({
     return () => query.removeEventListener("change", update);
   }, []);
 
-  // For pages taking longer (e.g. 5-6s), show subtle Outpost loading pulse after 400ms
+  // When waiting for destination page to finish mounting/syncing, show branded Outpost loading pulse promptly
   useEffect(() => {
     if (isWaiting) {
       const timer = setTimeout(() => {
         setShowSlowLoader(true);
-      }, 1000);
+      }, 300);
       return () => clearTimeout(timer);
     } else {
       setShowSlowLoader(false);
