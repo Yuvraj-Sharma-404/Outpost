@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { logTransition } from "@/lib/transition-logger";
 
 export type TransitionStatus = "idle" | "entering" | "waiting" | "exiting";
 
@@ -59,12 +60,17 @@ function normalize(path: string): string {
   return clean.replace(/\/+$/, "") || "/";
 }
 
-// Routes with rich collaborative editors (DocEditor + CanvasEditor) coordinate their own
-// readiness once their editors mount and connect, rather than dismissing on simple pathname match.
+// Routes that coordinate their own readiness (dashboard, workspaces, workspace editors, shared viewers)
+// rather than prematurely dismissing the loader on a simple pathname route match.
 function requiresCustomReadiness(path: string | null): boolean {
   if (!path) return false;
   const clean = normalize(path);
-  return clean.startsWith("/workspace/") || clean.startsWith("/shared/");
+  return (
+    clean === "/dashboard" ||
+    clean === "/workspaces" ||
+    clean.startsWith("/workspace/") ||
+    clean.startsWith("/shared/")
+  );
 }
 
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
@@ -87,6 +93,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         clearTimeout(safetyTimerRef.current);
         safetyTimerRef.current = null;
       }
+      logTransition("LOADER_EXIT_ANIMATION_STARTED", { target: targetPathRef.current });
       setStatus("exiting");
     }
   }, []);
@@ -103,6 +110,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
 
   // Called when the fade-out reveal animation has finished
   const onExitComplete = useCallback(() => {
+    logTransition("LOADER_EXIT_ANIMATION_COMPLETED");
     setStatus("idle");
     targetPathRef.current = null;
     setTargetPath(null);
@@ -141,6 +149,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
 
       entranceDoneRef.current = false;
       pageReadyRef.current = false;
+      logTransition("LOADER_SHOWN", { target });
       setStatus("entering");
 
       // Safety timeout: never leave user trapped behind curtain
@@ -148,6 +157,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       safetyTimerRef.current = setTimeout(() => {
         pageReadyRef.current = true;
         entranceDoneRef.current = true;
+        logTransition("LOADER_EXIT_FORCED_BY_SAFETY_TIMEOUT");
         setStatus("exiting");
       }, MAX_TRANSITION_TIMEOUT_MS);
 
@@ -165,8 +175,20 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       const currentNorm = normalize(pathname);
       const targetNorm = targetPathRef.current;
 
-      // Routes requiring custom client readiness (e.g. workspace and shared editors)
-      // signal readiness themselves once their critical client components have mounted.
+      // If a server redirect diverted navigation to a different route (e.g. unauthenticated /dashboard -> /sign-in):
+      if (targetNorm && currentNorm !== targetNorm) {
+        if (!requiresCustomReadiness(currentNorm)) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              markPageReady();
+            });
+          });
+        }
+        return;
+      }
+
+      // Routes requiring custom client readiness (e.g. dashboard, workspaces, workspace editors)
+      // signal readiness themselves once their critical client components have mounted and painted.
       if (requiresCustomReadiness(targetNorm)) {
         return;
       }

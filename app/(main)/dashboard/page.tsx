@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { WorkspaceDialog } from "@/components/WorkspaceDialog";
 import { RecentWorkspaces } from "./_components/RecentWorkspaces";
 import { DashboardPrompt } from "./_components/DashboardPrompt";
+import { DashboardReadinessCoordinator } from "./_components/DashboardReadinessCoordinator";
+import { logTransition } from "@/lib/transition-logger";
 
 const RECENT_COUNT = 4;
 
@@ -17,11 +19,13 @@ export default async function DashboardPage() {
   const user = await checkUser();
   if (!user) redirect("/sign-in");
 
+  logTransition("DASHBOARD_DATA_REQUEST_STARTED", { userId: user.id });
   const { orgName, where } = await getWorkspaceScope(user.id);
   const workspaces = await prisma.workspace.findMany({
     where,
     select: workspaceCardSelect,
   });
+  logTransition("DASHBOARD_DATA_REQUEST_COMPLETED", { count: workspaces.length });
   const recent = workspaces
     .map(withLastActivity)
     .sort((a, b) => compareDesc(a.lastActivity, b.lastActivity))
@@ -29,6 +33,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="p-8">
+      <DashboardReadinessCoordinator />
       <DashboardPrompt />
 
       <section className="mx-auto max-w-6xl">
