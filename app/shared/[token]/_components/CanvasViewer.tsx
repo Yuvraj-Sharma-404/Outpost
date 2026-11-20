@@ -1,14 +1,10 @@
 "use client";
 
-import { Tldraw, type Editor, type TLEditorSnapshot, type TLComponents } from "tldraw";
+import { Tldraw, type Editor, type TLEditorSnapshot } from "tldraw";
 import "tldraw/tldraw.css";
 import { EntityTableShapeUtil } from "@/components/EntityTable/EntityTableShapeUtil";
-import { CanvasSkeleton } from "@/components/skeletons/CanvasSkeleton";
 
 const shapeUtils = [EntityTableShapeUtil];
-const components: TLComponents = {
-  LoadingScreen: CanvasSkeleton,
-};
 
 // Read-only canvas from the last saved snapshot in Postgres — used by the public shared link,
 // so it never joins the live sync room.
@@ -24,7 +20,6 @@ export function CanvasViewer({ snapshot }: { snapshot: TLEditorSnapshot | null }
       <Tldraw
         snapshot={snapshot ?? undefined}
         shapeUtils={shapeUtils}
-        components={components}
         onMount={handleMount}
         colorScheme="dark"
         licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}

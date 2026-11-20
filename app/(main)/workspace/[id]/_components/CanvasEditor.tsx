@@ -28,7 +28,6 @@ import { AddEntityTableButton } from "@/components/EntityTable/AddEntityTableBut
 import { snapArrowBindingToRow } from "@/components/EntityTable/snapArrowToRow";
 import { useWorkspaceEditors } from "@/components/WorkspaceEditorsContext";
 import { colorForUser } from "@/lib/utils";
-import { CanvasSkeleton } from "@/components/skeletons/CanvasSkeleton";
 
 const SAVE_DEBOUNCE_MS = 1000;
 
@@ -68,7 +67,6 @@ const components: TLComponents = {
   MainMenu: null,
   QuickActions: null,
   ActionsMenu: null,
-  LoadingScreen: CanvasSkeleton,
   Toolbar: () => (
     <DefaultToolbar orientation="vertical">
       <AddEntityTableButton />
