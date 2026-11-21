@@ -13,6 +13,7 @@ import { AgentToggleButton } from "./_components/AgentToggleButton";
 import { ShareDialog } from "./_components/ShareDialog";
 import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/billing";
 import { PlanButton } from "@/components/PlanButton";
+import { PageReady } from "@/components/PageTransition";
 import { WorkspaceEditorsProvider } from "@/components/WorkspaceEditorsContext";
 import {
   ResizableHandle,
@@ -56,6 +57,7 @@ export default async function WorkspacePage({
   return (
     // Lets header UI (agent panel, Share dialog) reach the live doc and canvas editors.
     <WorkspaceEditorsProvider>
+      <PageReady route="/workspace" />
       <div className="flex h-dvh flex-col overflow-hidden">
         {/* Logo (back to dashboard) and name left, view switcher centered, actions right. */}
         <header className="flex h-14 shrink-0 items-center border-b border-white/6 bg-background px-4">

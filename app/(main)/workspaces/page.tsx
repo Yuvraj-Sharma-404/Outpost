@@ -6,6 +6,7 @@ import { getWorkspaceScope } from "@/lib/workspace-scope";
 import { withLastActivity, workspaceCardSelect } from "@/lib/workspace-status";
 import { Button } from "@/components/ui/button";
 import { WorkspaceDialog } from "@/components/WorkspaceDialog";
+import { PageReady } from "@/components/PageTransition";
 import { WorkspaceBoard } from "./_components/WorkspaceBoard";
 
 export default async function WorkspacesPage() {
@@ -21,6 +22,7 @@ export default async function WorkspacesPage() {
 
   return (
     <div className="p-8">
+      <PageReady route="/workspaces" />
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">{orgName}</p>

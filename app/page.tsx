@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageReady } from "@/components/PageTransition";
 import { MapAnnotations } from "./_components/MapAnnotations";
 import { PricingPlans } from "@/components/PricingPlans";
 import { AUDIENCES, STEPS, SURFACES } from "./_data/landing";
@@ -12,6 +13,7 @@ const PRICING_TAB =
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
+      <PageReady route="/" />
       {/* Hero, over the topographic contours that give Outpost its look */}
       <section className="topo-bg px-6 pt-10 pb-24 md:px-10 md:pt-16">
         <MapAnnotations />

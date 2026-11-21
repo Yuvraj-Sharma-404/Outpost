@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { getEntitlements, workspaceOwnerId, workspaceOwnerSelect } from "@/lib/billing";
 import { Badge } from "@/components/ui/badge";
 import { DocViewer } from "@/components/DocEditorLoader";
+import { PageReady } from "@/components/PageTransition";
 import { CanvasViewer } from "./_components/CanvasViewer";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 
@@ -33,6 +34,7 @@ export default async function SharedPage({ params }: PageProps<"/shared/[token]"
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
+      <PageReady route="/shared" />
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/6 bg-background px-4">
         <Link href="/" className="flex size-8 items-center justify-center rounded-md transition-opacity hover:opacity-80">
           <Image src="/brand/mascot-dark.png" alt="Outpost" width={24} height={24} className="size-6" />

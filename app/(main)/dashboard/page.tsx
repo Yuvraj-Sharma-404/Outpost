@@ -8,6 +8,7 @@ import { getWorkspaceScope } from "@/lib/workspace-scope";
 import { withLastActivity, workspaceCardSelect } from "@/lib/workspace-status";
 import { Button } from "@/components/ui/button";
 import { WorkspaceDialog } from "@/components/WorkspaceDialog";
+import { PageReady } from "@/components/PageTransition";
 import { RecentWorkspaces } from "./_components/RecentWorkspaces";
 import { DashboardPrompt } from "./_components/DashboardPrompt";
 
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="p-8">
+      <PageReady route="/dashboard" />
       <DashboardPrompt />
 
       <section className="mx-auto max-w-6xl">

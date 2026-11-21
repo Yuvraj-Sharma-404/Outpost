@@ -6,3 +6,4 @@ export {
   type TransitionStatus,
 } from "./PageTransitionContext";
 export { CurtainOverlay } from "./CurtainOverlay";
+export { PageReady } from "./PageReady";
