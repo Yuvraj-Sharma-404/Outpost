@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Copy, FileText, LayoutGrid, Lock, RotateCcw, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { setWorkspaceSharing } from "@/actions/workspace";
@@ -60,9 +60,11 @@ export function ShareDialog({
   const shareUrl = `${origin}/shared/${shareToken}`;
 
   const openUpgrade = useUpgradeDialog();
+  const suppressCloseFocusRef = useRef(false);
 
   // Close this dialog first: two modal dialogs at once fight over focus.
   const showUpgrade = (reason: LimitError) => {
+    suppressCloseFocusRef.current = true;
     setOpen(false);
     openUpgrade(UPGRADE_REASONS[reason]);
   };
@@ -143,7 +145,13 @@ export function ShareDialog({
           Share
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          if (!suppressCloseFocusRef.current) return;
+          e.preventDefault();
+          suppressCloseFocusRef.current = false;
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Share &ldquo;{workspaceName}&rdquo;</DialogTitle>
           <DialogDescription>

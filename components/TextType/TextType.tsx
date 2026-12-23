@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  createElement,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -334,11 +333,13 @@ export default function TextType({
         wait(deletingSpeed, () => setCount(shown - 1));
       }
     } else {
-      onSentenceCompleteRef.current?.(textArray[index], index);
-      lastTypo.current = -1;
-      setSelected(0);
-      setIsDeleting(false);
-      setTextIndex((index + 1) % textArray.length);
+      wait(0, () => {
+        onSentenceCompleteRef.current?.(textArray[index], index);
+        lastTypo.current = -1;
+        setSelected(0);
+        setIsDeleting(false);
+        setTextIndex((index + 1) % textArray.length);
+      });
     }
 
     return () => clearTimeout(timeout);
@@ -393,35 +394,35 @@ export default function TextType({
   const customCursorColor =
     cursorColor && cursorColor !== "currentColor" ? { color: cursorColor } : undefined;
 
-  return createElement(
-    Component,
-    { ref: containerRef, className: `text-type ${className}`, ...props },
-    <span className="text-type__sr">{prefix + textArray.join(" ")}</span>,
-    <span className="text-type__content" aria-hidden="true">
-      {prefix ? (
-        <span className="text-type__prefix" style={{ color: prefixColor }}>
-          {prefix}
+  return (
+    <Component ref={containerRef} className={`text-type ${className}`} {...props}>
+      <span className="text-type__sr">{prefix + textArray.join(" ")}</span>
+      <span className="text-type__content" aria-hidden="true">
+        {prefix ? (
+          <span className="text-type__prefix" style={{ color: prefixColor }}>
+            {prefix}
+          </span>
+        ) : null}
+        {reverseMode && caret}
+        <span style={{ color }}>
+          {reverseMode ? [...mistyped, ...correct] : [...correct, ...mistyped]}
         </span>
-      ) : null}
-      {reverseMode && caret}
-      <span style={{ color }}>
-        {reverseMode ? [...mistyped, ...correct] : [...correct, ...mistyped]}
+        {!reverseMode && caret}
       </span>
-      {!reverseMode && caret}
-    </span>,
-    showCursor && (
-      <span
-        ref={cursorRef}
-        aria-hidden="true"
-        className={`text-type__cursor text-type__cursor--${cursorStyle} ${
-          hideCursor ? "text-type__cursor--hidden" : ""
-        } ${cursorClassName}`}
-        style={customCursorColor}
-      >
-        <span ref={blinkRef} className="text-type__blink">
-          {cursorStyle === "character" ? cursorCharacter : <span className="text-type__shape" />}
+      {showCursor && (
+        <span
+          ref={cursorRef}
+          aria-hidden="true"
+          className={`text-type__cursor text-type__cursor--${cursorStyle} ${
+            hideCursor ? "text-type__cursor--hidden" : ""
+          } ${cursorClassName}`}
+          style={customCursorColor}
+        >
+          <span ref={blinkRef} className="text-type__blink">
+            {cursorStyle === "character" ? cursorCharacter : <span className="text-type__shape" />}
+          </span>
         </span>
-      </span>
-    ),
+      )}
+    </Component>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { createWorkspace } from "@/actions/workspace";
 import { useFetch } from "@/hooks/use-fetch";

@@ -21,7 +21,7 @@ export function PageReady({ route }: PageReadyProps) {
     let animId2: number;
     const animId1 = requestAnimationFrame(() => {
       animId2 = requestAnimationFrame(() => {
-        markPageReady(route);
+        markPageReady();
       });
     });
 

@@ -1,16 +1,20 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isProtectedRoute = createRouteMatcher([
-  "/dashboard(.*)",
-  "/workspace(.*)",
-]);
+function isProtectedRoute(pathname: string) {
+  return (
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/workspaces" ||
+    pathname.startsWith("/workspaces/") ||
+    pathname.startsWith("/workspace/")
+  );
+}
 
 export default clerkMiddleware(async (auth, req) => {
-  const { userId } = await auth();
+  const { userId, redirectToSignIn } = await auth();
 
-  if (!userId && isProtectedRoute(req)) {
-    const { redirectToSignIn } = await auth();
+  if (!userId && isProtectedRoute(req.nextUrl.pathname)) {
     return redirectToSignIn();
   }
 

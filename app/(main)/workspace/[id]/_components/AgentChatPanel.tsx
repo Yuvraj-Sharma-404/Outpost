@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Send, Square, Wand2, X } from "lucide-react";
 import { isToolUIPart, isDynamicToolUIPart } from "ai";
@@ -26,6 +26,10 @@ const PLACEHOLDER_PROMPTS = [
 const MIN_INPUT_HEIGHT = 38;
 const MAX_INPUT_HEIGHT = 128;
 
+const emptySubscribe = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+
 export function AgentChatPanel({
   chat,
   isReady,
@@ -37,16 +41,16 @@ export function AgentChatPanel({
   isOpen?: boolean;
   onClose?: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    getClientMounted,
+    getServerMounted,
+  );
   const [input, setInput] = useState("");
   const [inputFocused, setInputFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const { messages, sendMessage, stop, status, error } = chat;
   const openUpgrade = useUpgradeDialog();

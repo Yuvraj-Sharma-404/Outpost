@@ -20,14 +20,6 @@ test.describe("Phase 7: UI & Accessibility (a11y) Verification", () => {
     await monitoredPage.goto("/");
     await monitoredPage.waitForLoadState("domcontentloaded");
 
-    // Check all img elements
-    const imagesWithoutAlt = await monitoredPage.evaluate(() => {
-      const imgs = Array.from(document.querySelectorAll("img"));
-      return imgs
-        .filter((img) => !img.hasAttribute("alt") || img.getAttribute("alt") === "")
-        .map((img) => img.src);
-    });
-
     // All images should have descriptive alt or decorative empty alt
     const imagesMissingAltAttr = await monitoredPage.evaluate(() => {
       const imgs = Array.from(document.querySelectorAll("img"));

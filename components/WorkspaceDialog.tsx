@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTransitionRouter } from "@/components/PageTransition";
 import { createWorkspace, updateWorkspace } from "@/actions/workspace";
 import { useUpgradeDialog } from "@/components/UpgradeDialog";

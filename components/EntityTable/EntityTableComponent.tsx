@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useEditor, useIsEditing } from "tldraw";
 import { KeyRound, Link, Trash2, TableProperties } from "lucide-react";
 import {
@@ -14,13 +14,15 @@ export function EntityTableComponent({ shape }: { shape: EntityTableShape }) {
   const editor = useEditor();
   const isEditing = useIsEditing(shape.id);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const [prevIsEditing, setPrevIsEditing] = useState(isEditing);
   const { rows, tableName, w } = shape.props;
   const height = getTableHeight(rows.length);
 
-  // Clear the row-level editing when the user exits the shape's edit mode.
-  useEffect(() => {
+  // Clear row-level editing as soon as the shape exits edit mode.
+  if (isEditing !== prevIsEditing) {
+    setPrevIsEditing(isEditing);
     if (!isEditing) setEditingRowId(null);
-  }, [isEditing]);
+  }
 
   const updateShape = (props: Partial<EntityTableShape["props"]>) =>
     editor.updateShape({ id: shape.id, type: "entity-table", props });

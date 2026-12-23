@@ -2,7 +2,7 @@
 // Durable Object, so everyone on the same canvas talks to the same instance.
 export { TldrawRoom } from "./TldrawRoom";
 
-export default {
+const worker = {
   fetch(request: Request, env: Env) {
     const match = new URL(request.url).pathname.match(/^\/connect\/([\w-]+)$/);
     if (!match) return new Response("Not found", { status: 404 });
@@ -11,3 +11,5 @@ export default {
     return room.fetch(request);
   },
 };
+
+export default worker;

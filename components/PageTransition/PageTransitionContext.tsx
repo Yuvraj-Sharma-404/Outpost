@@ -18,7 +18,7 @@ export interface PageTransitionContextValue {
   status: TransitionStatus;
   isTransitioning: boolean;
   startNavigation: (href: string, onExecute?: () => void) => void;
-  markPageReady: (route?: string) => void;
+  markPageReady: () => void;
 }
 
 const PageTransitionContext = createContext<PageTransitionContextValue | null>(null);
@@ -107,7 +107,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Called when destination page mounts and is ready to show
-  const markPageReady = useCallback((_route?: string) => {
+  const markPageReady = useCallback(() => {
     pageReadyRef.current = true;
     checkCanReveal();
   }, [checkCanReveal]);

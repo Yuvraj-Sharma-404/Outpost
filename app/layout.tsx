@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppShell } from "@/components/AppShell";
 import { PageTransitionProvider } from "@/components/PageTransition";
-// import { UpgradeDialogProvider } from "@/components/UpgradeDialog";
+import { UpgradeDialogProvider } from "@/components/UpgradeDialog";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -64,11 +64,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       >
         <body className="min-h-full flex flex-col">
           <TooltipProvider>
-            {/* <UpgradeDialogProvider>/ */}
-            <PageTransitionProvider>
-              <AppShell>{children}</AppShell>
-            </PageTransitionProvider>
-            {/* </UpgradeDialogProvider> */}
+            <UpgradeDialogProvider>
+              <PageTransitionProvider>
+                <AppShell>{children}</AppShell>
+              </PageTransitionProvider>
+            </UpgradeDialogProvider>
           </TooltipProvider>
           <Toaster richColors />
         </body>
