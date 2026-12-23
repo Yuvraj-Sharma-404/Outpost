@@ -226,3 +226,19 @@ body,
 #root {
   scroll-behavior: smooth !important;
 }
+
+/* Smooth GPU-composited cursor movement for remote tldraw collaborators between ~30fps sync ticks */
+.tl-collaborators__item.tl-collaborator__cursor {
+  transition: transform 60ms linear;
+  will-change: transform;
+}
+
+.bn-editor .bn-collaboration-cursor__base .bn-collaboration-cursor__caret {
+  transition: opacity 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-collaborators__item.tl-collaborator__cursor {
+    transition: none;
+  }
+}

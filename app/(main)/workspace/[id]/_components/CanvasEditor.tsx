@@ -131,24 +131,45 @@ export function CanvasEditor({
       editor.loadSnapshot(initialSnapshot);
     }
 
-    editor.store.listen(
+    let idleCallbackId: number | null = null;
+    let hasPendingSave = false;
+    const flushSnapshot = () => {
+      hasPendingSave = false;
+      saveTimeout.current = null;
+      idleCallbackId = null;
+      if (editor.isDisposed) return;
+      // getSnapshot() carries non-plain internals (schema is a class instance, not JSON) that
+      // occasionally fail to cross the Server Action boundary as "opaque temporary reference"
+      // errors — round-tripping through JSON strips those and leaves genuinely plain data.
+      const plainSnapshot = JSON.parse(
+        JSON.stringify(editor.getSnapshot()),
+      ) as Prisma.InputJsonValue;
+      saveCanvasContent(workspaceId, plainSnapshot);
+    };
+
+    const unlistenSave = editor.store.listen(
       () => {
+        hasPendingSave = true;
         if (saveTimeout.current) clearTimeout(saveTimeout.current);
+        if (idleCallbackId !== null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+          window.cancelIdleCallback(idleCallbackId);
+          idleCallbackId = null;
+        }
         saveTimeout.current = setTimeout(() => {
-          // getSnapshot() carries non-plain internals (schema is a class instance, not JSON) that
-          // occasionally fail to cross the Server Action boundary as "opaque temporary reference"
-          // errors — round-tripping through JSON strips those and leaves genuinely plain data.
-          const plainSnapshot = JSON.parse(
-            JSON.stringify(editor.getSnapshot()),
-          ) as Prisma.InputJsonValue;
-          saveCanvasContent(workspaceId, plainSnapshot);
+          saveTimeout.current = null;
+          // Defer snapshot serialization off the active animation frame so drawing/sync stays smooth.
+          if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+            idleCallbackId = window.requestIdleCallback(flushSnapshot, { timeout: 500 });
+          } else {
+            flushSnapshot();
+          }
         }, SAVE_DEBOUNCE_MS);
       },
       { source: "user", scope: "document" },
     );
 
     // Arrows drawn onto an ERD table snap to the nearest row (see snapArrowToRow.ts).
-    editor.store.listen(
+    const unlistenArrows = editor.store.listen(
       (entry) => {
         for (const record of Object.values(entry.changes.added)) {
           if (record.typeName === "binding" && record.type === "arrow") {
@@ -159,8 +180,23 @@ export function CanvasEditor({
       { source: "user", scope: "all" },
     );
 
-    // Clear it on unmount (e.g. switching to the Document view) so nothing keeps a disposed editor.
-    return () => setCanvasEditor(null);
+    // Clean up listeners and flush any pending save when leaving or switching views.
+    return () => {
+      unlistenSave();
+      unlistenArrows();
+      if (saveTimeout.current) {
+        clearTimeout(saveTimeout.current);
+        saveTimeout.current = null;
+      }
+      if (idleCallbackId !== null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleCallbackId);
+        idleCallbackId = null;
+      }
+      if (hasPendingSave) {
+        flushSnapshot();
+      }
+      setCanvasEditor(null);
+    };
   };
 
   return (
